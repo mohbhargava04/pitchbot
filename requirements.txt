@@ -1,0 +1,17 @@
+# --- AutoGen (batch ingestion pipeline only) ---
+ag2[openai]
+
+# --- Vector store ---
+chromadb>=0.5.0
+
+# --- Embeddings (local, no API key) ---
+sentence-transformers>=3.0.0
+
+# --- Local LLM client (Ollama) ---
+ollama>=0.3.0
+
+# --- UI ---
+streamlit>=1.36.0
+
+# --- utils ---
+python-dotenv>=1.0.1

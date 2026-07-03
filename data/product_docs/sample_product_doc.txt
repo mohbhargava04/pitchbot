@@ -1,0 +1,19 @@
+PitchBot Demo Product — Feature Sheet (SAMPLE DATA, replace with real SimpleWorks docs)
+
+Pricing: The Pro plan is $49 per seat per month, billed annually. There is no
+per-call fee. Enterprise pricing is custom and includes CRM integration.
+
+Single Sign-On (SSO): SSO via SAML 2.0 is supported on the Enterprise plan only.
+It is not available on the Pro or Starter plans.
+
+Data residency: All customer data is stored in region-specific data centers.
+US customers' data stays in US-East and US-West regions only.
+
+Onboarding: Average customer onboarding time is 9 business days from contract
+signature to first live usage.
+
+Competitor comparison: Unlike CompetitorX, our platform does not require a
+separate data warehouse subscription — analytics are included in every tier.
+
+Support SLA: Enterprise customers get a 1-hour first-response SLA. Pro
+customers get a 24-hour first-response SLA on business days.

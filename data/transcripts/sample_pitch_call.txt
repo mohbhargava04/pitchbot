@@ -1,0 +1,18 @@
+[SAMPLE DATA — replace with real transcripts from Aditya]
+
+Rep: Thanks for hopping on the call. So to recap, we talked about the Pro plan
+last time.
+
+Client: Right, and I think our IT team mentioned they'd need SSO support since
+we're on the Pro tier, is that included?
+
+Rep: Let me check on that and get back to you.
+
+Client: Also, we currently use CompetitorX and they bundle in a data warehouse
+with their platform — does yours do the same?
+
+Rep: I believe so, yes, but let me confirm.
+
+Client: Okay, and roughly how long does onboarding usually take once we sign?
+
+Rep: Typically a couple of weeks, give or take.
