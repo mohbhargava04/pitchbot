@@ -18,8 +18,7 @@ import chromadb
 from sentence_transformers import SentenceTransformer
 
 import config
-from ingestion.agents import extract_facts
-
+from ingestion.agents import extract_facts, validate_facts, crosscheck_facts
 
 # ---------------------------------------------------------------------------
 # 1. TranscriptionAgent
@@ -84,19 +83,21 @@ def chunking_agent(documents: list[dict]) -> list[dict]:
 # 3. ExtractionAgent (AutoGen) — see ingestion/agents.py
 # ---------------------------------------------------------------------------
 def extraction_agent(chunks: list[dict]) -> list[dict]:
-    """Runs each chunk through the AutoGen ExtractionAgent to get clean atomic facts."""
+    """Runs each chunk through the AutoGen ExtractionAgent, then the ValidatorAgent."""
     facts = []
     for i, chunk in enumerate(chunks):
         extracted = extract_facts(chunk["text"], chunk["source_type"])
-        for f in extracted:
+        validated = validate_facts(extracted)
+        for f in validated:
             facts.append({
                 "fact": f.get("fact", "").strip(),
                 "source_type": f.get("source_type", chunk["source_type"]),
                 "source_name": chunk["source_name"],
             })
-        print(f"[ExtractionAgent] chunk {i+1}/{len(chunks)} -> {len(extracted)} facts")
+        print(f"[ExtractionAgent] chunk {i+1}/{len(chunks)} -> {len(extracted)} extracted, "
+              f"[ValidatorAgent] -> {len(validated)} kept")
 
-    print(f"[ExtractionAgent] total facts extracted: {len(facts)}")
+    print(f"[ExtractionAgent+ValidatorAgent] total facts kept: {len(facts)}")
     return facts
 
 
@@ -138,6 +139,17 @@ def run_ingestion_pipeline():
 
     chunks = chunking_agent(documents)
     facts = extraction_agent(chunks)
+
+    print("\n[CrossCheckAgent] scanning full fact set for contradictions...")
+    conflicts = crosscheck_facts(facts)
+    if conflicts:
+        print(f"[CrossCheckAgent] found {len(conflicts)} conflict(s):")
+        for c in conflicts:
+            print(f"  ⚠ '{c.get('fact_a')}'  vs.  '{c.get('fact_b')}'")
+            print(f"    authoritative: {c.get('authoritative')} — {c.get('reason')}")
+    else:
+        print("[CrossCheckAgent] no conflicts found")
+
     embedding_agent(facts)
     print("=== done ===")
 
