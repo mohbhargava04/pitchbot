@@ -37,3 +37,5 @@ TOP_K = 4   # chunks retrieved per live query
 
 # ---- Claim types (used by ClaimDetectorAgent) -----------------------------
 CLAIM_TYPES = ["question", "objection", "statement", "other"]
+
+MAX_RELEVANT_DISTANCE = 1.0  # facts farther than this are treated as "nothing relevant found"

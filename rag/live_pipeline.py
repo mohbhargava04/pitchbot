@@ -27,6 +27,18 @@ facts retrieved from the company's private corpus.
 Step 1 — classify the client's utterance into exactly one type:
 question, objection, statement, other.
 
+Examples:
+- "Does your platform require a separate data warehouse subscription like CompetitorX?" -> question
+- "Do you offer a free trial?" -> question
+- "What's the price per seat?" -> question
+- "I heard your product doesn't support SSO" -> objection
+- "Sounds good, thanks for explaining that" -> other
+- "Ok, that makes sense" -> statement
+
+Only use "other" or "statement" for small talk, acknowledgments, or filler —
+any utterance asking about product, pricing, features, or competitors is
+"question" or "objection", even if phrased casually or without a question mark.
+
 Step 2 — write a response using ONLY the retrieved facts below:
 - If the client's statement contradicts a fact, start the response with "CONFLICT:"
   and state the correct fact plainly — get the polarity exactly right, don't invert it.
@@ -41,7 +53,7 @@ Retrieved facts:
 {facts_block}
 
 Output ONLY this JSON object, no prose, no markdown fences:
-{{"type": "...", "response": "..."}}
+{"type": "...", "response": "..."}
 """
 
 
@@ -64,6 +76,18 @@ def _regex_fallback(raw: str) -> dict:
 
 def handle_utterance(utterance: str, top_k: int = config.TOP_K) -> dict:
     hits = retrieve(utterance, top_k=top_k)
+
+    # Hard gate: if even the closest fact is too far away, nothing relevant
+    # exists in the corpus. Don't let the LLM try to stitch unrelated facts
+    # into a confident-sounding answer — that's the exact failure mode
+    # this project exists to prevent.
+    if not hits or hits[0]["distance"] > config.MAX_RELEVANT_DISTANCE:
+        return {
+            "type": "question",
+            "needs_lookup": True,
+            "response": "No confident answer in the corpus.",
+            "retrieved_facts": hits,
+        }
 
     facts_block = "\n".join(
         f"- {h['fact']}  [source: {h['source_name']} / {h['source_type']}]"
