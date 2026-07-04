@@ -10,9 +10,9 @@ data/transcripts/). Swap TranscriptionAgent's body for real Whisper output
 in Phase 2 — nothing downstream needs to change.
 """
 
+import hashlib
 import os
 import glob
-import uuid
 
 import chromadb
 from sentence_transformers import SentenceTransformer
@@ -116,7 +116,8 @@ def embedding_agent(facts: list[dict]) -> None:
 
     texts = [f["fact"] for f in facts]
     embeddings = model.encode(texts).tolist()
-    ids = [str(uuid.uuid4()) for _ in facts]
+    import hashlib
+    ids = [hashlib.sha256(f"{f['fact']}|{f['source_name']}".encode()).hexdigest() for f in facts]
     metadatas = [
         {"source_type": f["source_type"], "source_name": f["source_name"]}
         for f in facts

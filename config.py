@@ -28,7 +28,8 @@ EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 # Local Ollama model used for both ingestion-time extraction (AutoGen agents)
 # and live-call synthesis (direct RAG hot path). Swap the tag for whatever
 # you've pulled, e.g. "llama3.1", "mistral", "qwen2.5".
-OLLAMA_MODEL = "llama3.2"
+OLLAMA_MODEL = "llama3.2"        # used by ingestion (ExtractionAgent, ValidatorAgent, CrossCheckAgent) — quality matters more than speed here
+LIVE_MODEL = "llama3.2:1b"       # used only on the live-call hot path — speed matters more than nuance here
 OLLAMA_BASE_URL = "http://localhost:11434"
 
 # ---- Retrieval -----------------------------------------------------------

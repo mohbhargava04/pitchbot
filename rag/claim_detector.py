@@ -30,7 +30,7 @@ Client said: "{utterance}"
 def classify(utterance: str) -> dict:
     prompt = CLASSIFY_PROMPT.replace("{utterance}", utterance)
     response = ollama.chat(
-        model=config.OLLAMA_MODEL,
+        model=config.LIVE_MODEL,
         messages=[{"role": "user", "content": prompt}],
         options={"temperature": 0.0, "num_predict": 60},  # classification only needs a short JSON object
     )

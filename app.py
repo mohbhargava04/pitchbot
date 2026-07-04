@@ -1,19 +1,12 @@
 """
-PitchBot — Phase 1 Streamlit demo.
-
-Simulates the earpiece mode's live hot path with typed input instead of
-audio (Phase 2 swaps typed input for Whisper streaming — everything
-below this point stays the same).
-
+PitchBot — Phase 1 Streamlit demo (merged single-call version).
 Run:  streamlit run app.py
 """
 
 import time
 import streamlit as st
 
-from rag.claim_detector import classify
-from rag.retriever import retrieve
-from rag.conflict_agent import respond
+from rag.live_pipeline import handle_utterance
 
 st.set_page_config(page_title="PitchBot — Phase 1", layout="centered")
 st.title("PitchBot — Live Q&A Prototype")
@@ -24,30 +17,27 @@ utterance = st.text_input("Client said:", placeholder="e.g. I heard your product
 if st.button("Run PitchBot") and utterance.strip():
     t0 = time.time()
 
-    with st.spinner("Classifying..."):
-        claim = classify(utterance)
-    st.write(f"**Claim type:** `{claim['type']}`  (needs_lookup: `{claim['needs_lookup']}`)")
+    with st.spinner("Thinking..."):
+        result = handle_utterance(utterance)
 
-    if not claim["needs_lookup"]:
+    elapsed = time.time() - t0
+
+    st.write(f"**Claim type:** `{result['type']}`  (needs_lookup: `{result['needs_lookup']}`)")
+
+    if not result["needs_lookup"]:
         st.info("No retrieval needed for this type of utterance.")
     else:
-        with st.spinner("Retrieving from corpus..."):
-            hits = retrieve(utterance)
-
+        hits = result["retrieved_facts"]
         with st.expander(f"Retrieved {len(hits)} facts"):
             for h in hits:
                 st.write(f"- {h['fact']}  _(source: {h['source_name']}, dist: {h['distance']:.3f})_")
 
-        with st.spinner("Synthesizing response..."):
-            answer = respond(utterance, hits)
-
-        elapsed = time.time() - t0
-        badge = "🟢" if elapsed < 3 else "🔴"
-
         st.subheader("PitchBot response")
+        answer = result["response"]
         if answer.startswith("CONFLICT:"):
             st.error(answer)
         else:
             st.success(answer)
 
-        st.caption(f"{badge} latency: {elapsed:.2f}s (target: <3s)")
+    badge = "🟢" if elapsed < 3 else "🔴"
+    st.caption(f"{badge} latency: {elapsed:.2f}s (target: <3s)")
